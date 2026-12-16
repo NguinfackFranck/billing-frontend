@@ -12,4 +12,7 @@ export class TimeEntryService {
   create(req: CreateTimeEntryRequest): Observable<TimeEntry> {
     return this.http.post<TimeEntry>(this.baseUrl, req);
   }
+  getById(id:string): Observable<TimeEntry>{
+    return this.http.get<TimeEntry>(`${this.baseUrl}/${id}`);
+  }
 }
