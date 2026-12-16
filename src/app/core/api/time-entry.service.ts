@@ -1,8 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { CreateTimeEntryRequest, TimeEntry } from '../../shared/models/time-entry';
+import { CreateTimeEntryRequest, TimeEntry,UpdateTimeEntryRequest} from '../../shared/models/time-entry';
 import { environment } from '../../../environments/environment';
+
+
 
 @Injectable({ providedIn: 'root' })
 export class TimeEntryService {
@@ -14,5 +16,14 @@ export class TimeEntryService {
   }
   getById(id:string): Observable<TimeEntry>{
     return this.http.get<TimeEntry>(`${this.baseUrl}/${id}`);
+  }
+  getAll():Observable<TimeEntry[]>{
+  return this.http.get<TimeEntry[]>(this.baseUrl);
+  }
+  update(id:string, req:UpdateTimeEntryRequest): Observable<TimeEntry>{
+    return this.http.put<TimeEntry>(`${this.baseUrl}/${id}`, req)
+  }
+  delete(id:string): Observable<void>{
+    return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 }
