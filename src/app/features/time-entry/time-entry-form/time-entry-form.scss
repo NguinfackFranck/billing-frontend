@@ -1,0 +1,14 @@
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;          // space between each mat-form-field
+  max-width: 480px;   // optional: keep the form from stretching too wide
+  padding: 16px;      // optional: breathing room around the form
+}
+
+// mat-form-field already has internal bottom spacing reserved for hints/errors,
+// but in a column layout the field's own margin can double up with the gap.
+// Tighten it so the gap is the single source of spacing:
+.mat-mdc-form-field {
+  margin-bottom: 0;
+}

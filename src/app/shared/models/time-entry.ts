@@ -14,3 +14,4 @@ export interface TimeEntry {
   suggestedRewrites?: string[]
 }
 export type CreateTimeEntryRequest = Pick<TimeEntry, 'matterId' | 'date' | 'hours' | 'description'>;
+export type UpdateTimeEntryRequest = Pick<TimeEntry, 'date' | 'hours' | 'description'>;

@@ -1,0 +1,61 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-form-field>
+    <mat-label>Matter</mat-label>
+    <mat-select formControlName="matterId">
+      @for (m of matters; track m.id) {
+        <mat-option [value]="m.id">{{ m.name }}</mat-option>
+      }
+    </mat-select>
+    @if (form.controls.matterId.hasError('required')) {
+      <mat-error>Please select a matter</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Date</mat-label>
+    <input matInput [matDatepicker]="picker" formControlName="date" />
+    <mat-hint>MM/DD/YYYY</mat-hint>
+    <mat-datepicker-toggle matIconSuffix [for]="picker" />
+    <mat-datepicker #picker />
+    @if (form.controls.date.hasError('required')) {
+      <mat-error>Please select a date</mat-error>
+    } @else if (form.controls.date.hasError('notFutureDate')) {
+      <mat-error>The date cannot be in the future</mat-error>
+    } @else if (form.controls.date.hasError('invalidDate')) {
+      <mat-error>Enter a valid date</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Hours</mat-label>
+    <input matInput type="number" step="0.1" formControlName="hours" />
+    @if (form.controls.hours.hasError('required')) {
+      <mat-error>Please enter the hours</mat-error>
+    } @else if (form.controls.hours.hasError('min')) {
+      <mat-error>Minimum is 0.1 hours</mat-error>
+    } @else if (form.controls.hours.hasError('max')) {
+      <mat-error>Maximum is 24 hours</mat-error>
+    } @else if (form.controls.hours.hasError('hoursStep')) {
+      <mat-error>Hours must be in 0.1 increments</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Description</mat-label>
+    <textarea matInput rows="4" formControlName="description"></textarea>
+    @if (form.controls.description.hasError('required')) {
+      <mat-error>Please enter a description</mat-error>
+    } @else if (form.controls.description.hasError('minlength')) {
+      <mat-error>At least 20 characters, so the client can understand the work</mat-error>
+    }
+  </mat-form-field>
+
+  <button mat-flat-button type="submit" [disabled]="submitting()">Save entry</button>
+</form>
+
+@if (saved(); as entry) {
+  <p>Saved. Rate: {{ entry.resolvedRate }}</p>
+}
+@if (errorMessage(); as msg) {
+  <p role="alert">{{ msg }}</p>
+}
