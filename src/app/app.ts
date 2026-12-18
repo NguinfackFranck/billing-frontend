@@ -1,11 +1,11 @@
 import { Component, signal, ChangeDetectionStrategy } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
-
+import { TimeEntryForm } from "./features/time-entry/time-entry-form/time-entry-form";
 
 @Component({
   selector: "app-root",
-  imports: [RouterOutlet],
-  templateUrl: "./app.html",
+  imports: [RouterOutlet,TimeEntryForm],
+  template: `<app-time-entry-form />`,
   styleUrl: "./app.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
