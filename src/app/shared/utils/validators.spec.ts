@@ -1,12 +1,11 @@
-import { notFutureDate, hoursStep } from './validators'
+import { notFutureDate, hoursStep } from './validators';
 import { FormControl } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
 import { toIsoDate } from './date';
 
 describe('notFutureDate validator', () => {
-
   it('should return null for a past date', () => {
-    const control = new FormControl(new Date(2020,6,15));
+    const control = new FormControl(new Date(2020, 6, 15));
     expect(notFutureDate(control)).toBeNull();
   });
 
@@ -33,7 +32,6 @@ describe('notFutureDate validator', () => {
     const control = new FormControl('not-a-date');
     expect(notFutureDate(control)).not.toBeNull();
   });
-
 });
 describe('hoursStep', () => {
   it('accepts a whole number of slices (1.5h with 0.5 slices = 3)', () => {

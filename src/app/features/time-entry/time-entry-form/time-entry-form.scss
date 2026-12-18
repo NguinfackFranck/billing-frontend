@@ -1,9 +1,9 @@
 form {
   display: flex;
   flex-direction: column;
-  gap: 16px;          // space between each mat-form-field
-  max-width: 480px;   // optional: keep the form from stretching too wide
-  padding: 16px;      // optional: breathing room around the form
+  gap: 16px; // space between each mat-form-field
+  max-width: 480px; // optional: keep the form from stretching too wide
+  padding: 16px; // optional: breathing room around the form
 }
 
 // mat-form-field already has internal bottom spacing reserved for hints/errors,

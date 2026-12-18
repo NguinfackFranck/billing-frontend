@@ -1,4 +1,4 @@
-import { describe,it,expect } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { toIsoDate } from './date';
 describe('toIsoDate', () => {
   it('pads month and day', () => {

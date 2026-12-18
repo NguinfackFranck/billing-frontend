@@ -1,8 +1,8 @@
-import { AbstractControl, ValidationErrors,ValidatorFn } from '@angular/forms';
+import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 export function notFutureDate(control: AbstractControl): ValidationErrors | null {
-  const value: unknown= control.value
-    if (!value) {
+  const value: unknown = control.value;
+  if (!value) {
     return null;
   }
 
