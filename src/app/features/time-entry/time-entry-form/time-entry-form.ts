@@ -14,6 +14,18 @@ import { MIN_HOURS, MAX_HOURS, HOURS_STEP } from '../../../shared/utils/billing-
 import { hoursStep } from '../../../shared/utils/validators';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { toIsoDate } from '../../../shared/utils/date';
+import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  debounceTime,
+  map,
+  distinctUntilChanged,
+  filter,
+  switchMap,
+  catchError,
+  of,
+  tap,
+  finalize,
+} from 'rxjs';
 
 @Component({
   selector: 'app-time-entry-form',
@@ -49,7 +61,7 @@ export class TimeEntryForm {
         Validators.required,
         Validators.min(MIN_HOURS),
         Validators.max(MAX_HOURS),
-        hoursStep(HOURS_STEP) /* required, min, max, hoursStep(...) as shown in my last message */,
+        hoursStep(HOURS_STEP),
       ],
     ],
     description: ['', [Validators.required, Validators.minLength(20)]],
@@ -58,6 +70,23 @@ export class TimeEntryForm {
   readonly saved = signal<TimeEntry | null>(null);
   readonly submitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly loadingQuality = signal(false);
+  readonly quality = toSignal(
+    this.form.controls.description.valueChanges.pipe(
+      debounceTime(600),
+      map((text) => text.trim()),
+      distinctUntilChanged(),
+      filter((text) => text.length >= 15),
+      tap(() => this.loadingQuality.set(true)),
+      switchMap((text) =>
+        this.api.checkQuality({ description: text }).pipe(
+          catchError(() => of(null)),
+          finalize(() => this.loadingQuality.set(false)),
+        ),
+      ),
+    ),
+    { initialValue: null }, // ✅ required so the signal always has a value
+  );
 
   submit() {
     if (this.form.invalid) {
@@ -84,5 +113,8 @@ export class TimeEntryForm {
         this.submitting.set(false);
       },
     });
+  }
+  useRewrite(text: string) {
+    this.form.controls.description.setValue(text);
   }
 }
