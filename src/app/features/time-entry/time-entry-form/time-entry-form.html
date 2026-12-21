@@ -48,19 +48,18 @@
     } @else if (form.controls.description.hasError('minlength')) {
       <mat-error>At least 20 characters, so the client can understand the work</mat-error>
     }
-    @if (loadingQuality()) {
-      <p aria-live="polite">Checking description quality...</p>
-    }
-    @if (quality(); as q) {
-      <p aria-live="polite">Quality score: {{ q.qualityScore }}</p>
-      @for (issue of q.issues; track issue.code) {
-        <p>{{ issue.message }}</p>
-      }
-      @for (rewrite of q.suggestedRewrites; track rewrite) {
-        <button type="button" (click)="useRewrite(rewrite)">{{ rewrite }}</button>
-      }
-    }
   </mat-form-field>
+
+  <!-- Quality check — outside the mat-form-field now, so it isn't cramped by the field's hint/error slot -->
+  @if (loadingQuality()) {
+    <p aria-live="polite">Checking description quality...</p>
+  }
+  @if (quality(); as q) {
+    <app-quality-badge [score]="q.qualityScore" [issues]="q.issues" />
+    @for (rewrite of q.suggestedRewrites; track rewrite) {
+      <button type="button" (click)="useRewrite(rewrite)">{{ rewrite }}</button>
+    }
+  }
 
   <button mat-flat-button type="submit" [disabled]="submitting()">Save entry</button>
 </form>

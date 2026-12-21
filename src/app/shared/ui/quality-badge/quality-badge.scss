@@ -1,0 +1,11 @@
+.quality-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+
+  &--high   { background: #e6f4ea; color: #1e7e34; }
+  &--medium { background: #fff4e5; color: #b26a00; }
+  &--low    { background: #fdecea; color: #c62828; }
+}

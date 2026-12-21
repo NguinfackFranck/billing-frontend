@@ -15,6 +15,7 @@ import { hoursStep } from '../../../shared/utils/validators';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { toIsoDate } from '../../../shared/utils/date';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { QualityBadge } from '../../../shared/ui/quality-badge/quality-badge';
 import {
   debounceTime,
   map,
@@ -36,6 +37,7 @@ import {
     MatDatepickerModule,
     MatSelectModule,
     MatButtonModule,
+    QualityBadge,
   ],
   providers: [provideNativeDateAdapter()],
   templateUrl: './time-entry-form.html',
