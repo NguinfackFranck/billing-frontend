@@ -4,7 +4,7 @@ import { RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, ],
+  imports: [RouterOutlet],
   template: `<router-outlet />`,
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

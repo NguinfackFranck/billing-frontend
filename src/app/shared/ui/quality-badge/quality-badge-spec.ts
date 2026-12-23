@@ -4,7 +4,6 @@ import { QualityBadge } from './quality-badge';
 
 describe('QualityBadge', () => {
   let fixture: ComponentFixture<QualityBadge>;
-  
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -12,7 +11,6 @@ describe('QualityBadge', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(QualityBadge);
-   
   });
 
   function render(score: number) {

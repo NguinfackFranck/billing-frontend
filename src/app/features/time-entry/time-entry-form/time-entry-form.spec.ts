@@ -1,15 +1,20 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
 import { of, throwError } from 'rxjs';
 import { TimeEntryForm } from './time-entry-form';
 import { TimeEntryService } from '../../../core/api/time-entry.service';
 import { TimeEntry } from '../../../shared/models/time-entry';
-
+import { ValidationResponse } from '../../../shared/models/quality';
 describe('TimeEntryForm', () => {
   let fixture: ComponentFixture<TimeEntryForm>;
   let component: TimeEntryForm;
-  let fakeService: { create: ReturnType<typeof vi.fn> };
+  let fakeService: { create: ReturnType<typeof vi.fn>; checkQuality: ReturnType<typeof vi.fn> };
 
+  const fakeValidation: ValidationResponse = {
+    qualityScore: 88,
+    issues: [],
+    suggestedRewrites: ['Reviewed lease agreement and drafted a summary of key terms'],
+  };
   const fakeEntry: TimeEntry = {
     id: 'a1b2c3',
     matterId: 'm-100',
@@ -32,7 +37,8 @@ describe('TimeEntryForm', () => {
   };
 
   beforeEach(async () => {
-    fakeService = { create: vi.fn() };
+    fakeService = { create: vi.fn(), checkQuality: vi.fn() };
+    vi.useFakeTimers();
 
     await TestBed.configureTestingModule({
       imports: [TimeEntryForm],
@@ -41,6 +47,9 @@ describe('TimeEntryForm', () => {
 
     fixture = TestBed.createComponent(TimeEntryForm);
     component = fixture.componentInstance;
+  });
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('does not call the service when the form is invalid, and marks fields touched', () => {
@@ -90,5 +99,30 @@ describe('TimeEntryForm', () => {
 
     expect(component.saved()).toBeNull();
     expect(component.errorMessage()).toBe('Could not save the entry');
+  });
+  it('does not call checkQuality for text shorter than 15 characters', () => {
+    component.form.controls.description.setValue('glues');
+
+    vi.advanceTimersByTime(600);
+    expect(fakeService.checkQuality).not.toHaveBeenCalled();
+    expect(component.quality()).toBeNull();
+  });
+  it('calls checkQuality once with the trimmed text after the pause', () => {
+    fakeService.checkQuality.mockReturnValue(of(fakeValidation));
+    component.form.controls.description.setValue('  practical description  ');
+
+    vi.advanceTimersByTime(600);
+    expect(fakeService.checkQuality).toHaveBeenCalledTimes(1);
+    expect(fakeService.checkQuality).toHaveBeenCalledWith({ description: 'descriptionpractical' });
+    expect(component.quality()).toEqual(fakeValidation);
+    expect(component.loadingQuality()).toBe(false);
+  });
+  it('keeps quality null and the form usable when the AI service fails', () => {
+    fakeService.checkQuality.mockReturnValue(throwError(() => new Error('AI down')));
+    component.form.controls.description.setValue('practical description');
+    vi.advanceTimersByTime(600);
+
+    expect(component.quality()).toBeNull();
+    expect(component.loadingQuality()).toBe(false);
   });
 });

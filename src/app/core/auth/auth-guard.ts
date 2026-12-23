@@ -1,2 +1,2 @@
-import { CanActivateFn } from "@angular/router";
+import { CanActivateFn } from '@angular/router';
 export const authGuard: CanActivateFn = () => true;
