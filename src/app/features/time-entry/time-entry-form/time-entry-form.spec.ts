@@ -113,7 +113,7 @@ describe('TimeEntryForm', () => {
 
     vi.advanceTimersByTime(600);
     expect(fakeService.checkQuality).toHaveBeenCalledTimes(1);
-    expect(fakeService.checkQuality).toHaveBeenCalledWith({ description: 'descriptionpractical' });
+    expect(fakeService.checkQuality).toHaveBeenCalledWith({ description: 'practical description' });
     expect(component.quality()).toEqual(fakeValidation);
     expect(component.loadingQuality()).toBe(false);
   });
