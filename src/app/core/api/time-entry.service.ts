@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   checkQualityRequest,
@@ -7,6 +7,8 @@ import {
   TimeEntry,
   UpdateTimeEntryRequest,
 } from '../../shared/models/time-entry';
+import { WipQuery } from '../../shared/models/paging';
+import { PagedResult } from '../../shared/models/paging';
 import { environment } from '../../../environments/environment';
 import { ValidationResponse } from '../../shared/models/quality';
 
@@ -21,8 +23,18 @@ export class TimeEntryService {
   getById(id: string): Observable<TimeEntry> {
     return this.http.get<TimeEntry>(`${this.baseUrl}/${id}`);
   }
-  getAll(): Observable<TimeEntry[]> {
-    return this.http.get<TimeEntry[]>(this.baseUrl);
+  getWip(query: WipQuery): Observable<PagedResult<TimeEntry>> {
+    let params= new HttpParams().set("page", String(query.page))
+                                .set('size',String(query.size))
+                                .set('sort', query.sort)
+                                .set('dir',query.dir)
+    const { matter, timekeeper, from, to, status } = query.filters;
+    if(matter) params= params.set('matter', matter)
+    if(timekeeper)params= params.set('timekeeper',timekeeper)
+    if(from) params= params.set('from', from)
+    if(to) params= params.set('to', to)
+    if(status)params= params.set('status', status)
+      return this.http.get<PagedResult<TimeEntry>>(this.baseUrl, { params });
   }
   update(id: string, req: UpdateTimeEntryRequest): Observable<TimeEntry> {
     return this.http.put<TimeEntry>(`${this.baseUrl}/${id}`, req);
