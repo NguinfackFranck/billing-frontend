@@ -11,6 +11,7 @@ import { WipQuery } from '../../shared/models/paging';
 import { PagedResult } from '../../shared/models/paging';
 import { environment } from '../../../environments/environment';
 import { ValidationResponse } from '../../shared/models/quality';
+import { BulkActionRequest, WriteDownRequest, BulkActionResult } from '../../shared/models/billing';
 
 @Injectable({ providedIn: 'root' })
 export class TimeEntryService {
@@ -53,5 +54,11 @@ export class TimeEntryService {
   }
   checkQuality(req: checkQualityRequest): Observable<ValidationResponse> {
     return this.http.post<ValidationResponse>(`${this.baseUrl}/validate`, req);
+  }
+  bulkApprove(req: BulkActionRequest): Observable<BulkActionResult> {
+    return this.http.post<BulkActionResult>(`${this.baseUrl}/approve`, req);
+  }
+  bulkWriteDown(req: WriteDownRequest): Observable<BulkActionResult> {
+    return this.http.post<BulkActionResult>(`${this.baseUrl}/write-down`, req);
   }
 }
