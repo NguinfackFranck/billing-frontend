@@ -11,7 +11,7 @@ import {
 } from '../../shared/models/time-entry';
 import { environment } from '../../../environments/environment';
 import { ValidationResponse } from '../../shared/models/quality';
-import { PagedResult,WipQuery } from '../../shared/models/paging';
+import { PagedResult, WipQuery } from '../../shared/models/paging';
 
 describe('TimeEntryService', () => {
   let service: TimeEntryService;
@@ -133,62 +133,61 @@ describe('TimeEntryService', () => {
 
   //   expect(result).toEqual([]);
   // });
-  it('GETs a page with paging, sorting and filters as query params', () =>{
+  it('GETs a page with paging, sorting and filters as query params', () => {
     const fakeEntry: TimeEntry = {
-  id: 'te-1',
-  matterId: 'm-100',
-  timekeeperId: 'u-7',
-  date: '2026-12-15',
-  hours: 1.5,
-  description: 'Reviewed lease agreement and drafted summary',
-  status: 'Draft',
-};
-const fakePage: PagedResult<TimeEntry> = {
-  items: [fakeEntry],
-  total: 1,
-  page: 0,
-  size: 20,
-};
+      id: 'te-1',
+      matterId: 'm-100',
+      timekeeperId: 'u-7',
+      date: '2026-12-15',
+      hours: 1.5,
+      description: 'Reviewed lease agreement and drafted summary',
+      status: 'Draft',
+    };
+    const fakePage: PagedResult<TimeEntry> = {
+      items: [fakeEntry],
+      total: 1,
+      page: 0,
+      size: 20,
+    };
 
-const fullQuery: WipQuery = {
-  page: 0,
-  size: 20,
-  sort: 'date',
-  dir: 'asc',
-  filters: {
-    matter: 'm-100',
-    timekeeper: 'u-7',
-    from: '2026-01-01',
-    to: '2026-12-31',
-    status:undefined,
-  },
-};
-let result: PagedResult<TimeEntry>| undefined;
-service.getWip(fullQuery).subscribe((entry) => (result = entry))
-const call = httpMock.expectOne((r) => r.url === url);
-expect(call.request.params.get('page')).toBe('0');
-expect(call.request.params.get('matter')).toBe('m-100');
-expect(call.request.params.has('status')).toBe(false);
-expect(call.request.params.get('size')).toBe('20');
-expect(call.request.params.get('sort')).toBe('date');
-expect(call.request.params.get('dir')).toBe('asc');
-expect(call.request.params.get('timekeeper')).toBe('u-7');
-expect(call.request.params.get('from')).toBe('2026-01-01');
-expect(call.request.params.get('to')).toBe('2026-12-31')
-call.flush(fakePage);
+    const fullQuery: WipQuery = {
+      page: 0,
+      size: 20,
+      sort: 'date',
+      dir: 'asc',
+      filters: {
+        matter: 'm-100',
+        timekeeper: 'u-7',
+        from: '2026-01-01',
+        to: '2026-12-31',
+        status: undefined,
+      },
+    };
+    let result: PagedResult<TimeEntry> | undefined;
+    service.getWip(fullQuery).subscribe((entry) => (result = entry));
+    const call = httpMock.expectOne((r) => r.url === url);
+    expect(call.request.params.get('page')).toBe('0');
+    expect(call.request.params.get('matter')).toBe('m-100');
+    expect(call.request.params.has('status')).toBe(false);
+    expect(call.request.params.get('size')).toBe('20');
+    expect(call.request.params.get('sort')).toBe('date');
+    expect(call.request.params.get('dir')).toBe('asc');
+    expect(call.request.params.get('timekeeper')).toBe('u-7');
+    expect(call.request.params.get('from')).toBe('2026-01-01');
+    expect(call.request.params.get('to')).toBe('2026-12-31');
+    call.flush(fakePage);
     expect(result).toEqual(fakePage);
+  });
+  it('sends no filter params when filters are empty', () => {
+    service.getWip({ page: 1, size: 10, sort: 'hours', dir: 'desc', filters: {} }).subscribe();
 
-  })
-it('sends no filter params when filters are empty', () => {
-  service.getWip({ page: 1, size: 10, sort: 'hours', dir: 'desc', filters: {} }).subscribe();
-
-  const call = httpMock.expectOne((r) => r.url === url);
-  for (const key of ['matter', 'timekeeper', 'from', 'to', 'status']) {
-    expect(call.request.params.has(key)).toBe(false);
-  }
-  expect(call.request.params.get('page')).toBe('1');
-  call.flush({ items: [], total: 0, page: 1, size: 10 });
-});
+    const call = httpMock.expectOne((r) => r.url === url);
+    for (const key of ['matter', 'timekeeper', 'from', 'to', 'status']) {
+      expect(call.request.params.has(key)).toBe(false);
+    }
+    expect(call.request.params.get('page')).toBe('1');
+    call.flush({ items: [], total: 0, page: 1, size: 10 });
+  });
   it('PUTs an update and returns the updated entry', () => {
     const req: UpdateTimeEntryRequest = {
       date: '2026-12-15',

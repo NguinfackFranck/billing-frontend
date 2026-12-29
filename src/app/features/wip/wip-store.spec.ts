@@ -1,11 +1,10 @@
-
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { of, throwError } from 'rxjs';
 import { TimeEntryService } from '../../core/api/time-entry.service';
 import { PagedResult } from '../../shared/models/paging';
 import { TimeEntry } from '../../shared/models/time-entry';
-import { WipStore } from './wip-store'; 
+import { WipStore } from './wip-store';
 
 const fakeEntry: TimeEntry = {
   id: 'te-1',
@@ -34,10 +33,7 @@ describe('WipStore', () => {
     fakeApi = { getWip: vi.fn() };
 
     TestBed.configureTestingModule({
-      providers: [
-        WipStore,
-        { provide: TimeEntryService, useValue: fakeApi },
-      ],
+      providers: [WipStore, { provide: TimeEntryService, useValue: fakeApi }],
     });
 
     store = TestBed.inject(WipStore);
@@ -47,16 +43,13 @@ describe('WipStore', () => {
     vi.useRealTimers();
   });
 
-  
-
   it('loads the first page with the default query after the debounce', () => {
     fakeApi.getWip.mockReturnValue(of(fakePage));
 
-    
     expect(fakeApi.getWip).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(300);
-    TestBed.tick();                       
+    TestBed.tick();
 
     expect(fakeApi.getWip).toHaveBeenCalledTimes(1);
     expect(fakeApi.getWip).toHaveBeenCalledWith({
@@ -69,8 +62,6 @@ describe('WipStore', () => {
     expect(store.page()).toEqual(fakePage);
   });
 
-  
-
   it('debounces rapid query changes into one call', () => {
     fakeApi.getWip.mockReturnValue(of(fakePage));
 
@@ -80,7 +71,6 @@ describe('WipStore', () => {
     expect(fakeApi.getWip).toHaveBeenCalledTimes(1);
     fakeApi.getWip.mockClear();
 
-
     store.patch({ page: 1 });
     store.patch({ page: 1 });
     store.patch({ page: 1 });
@@ -89,9 +79,7 @@ describe('WipStore', () => {
     TestBed.tick();
 
     expect(fakeApi.getWip).toHaveBeenCalledTimes(1);
-    expect(fakeApi.getWip).toHaveBeenCalledWith(
-      expect.objectContaining({ page: 1 }),
-    );
+    expect(fakeApi.getWip).toHaveBeenCalledWith(expect.objectContaining({ page: 1 }));
   });
 
   it('does not refetch when the query content is unchanged', () => {
@@ -101,7 +89,6 @@ describe('WipStore', () => {
     TestBed.tick();
     fakeApi.getWip.mockClear();
 
-
     store.patch({ page: 0 });
 
     vi.advanceTimersByTime(300);
@@ -109,8 +96,6 @@ describe('WipStore', () => {
 
     expect(fakeApi.getWip).not.toHaveBeenCalled();
   });
-
-
 
   it('setFilters resets the page to 0', () => {
     fakeApi.getWip.mockReturnValue(of(fakePage));
@@ -128,12 +113,8 @@ describe('WipStore', () => {
     expect(store.query().filters).toEqual({ status: 'Draft' });
   });
 
-  
-
   it('sets error and clears loading when the request fails', () => {
-    fakeApi.getWip.mockReturnValue(
-      throwError(() => new Error('server down')),
-    );
+    fakeApi.getWip.mockReturnValue(throwError(() => new Error('server down')));
 
     vi.advanceTimersByTime(300);
     TestBed.tick();
@@ -142,8 +123,6 @@ describe('WipStore', () => {
     expect(store.loading()).toBe(false);
     expect(store.page()).toBeNull();
   });
-
-
 
   it('refresh re-fetches with the current query', () => {
     fakeApi.getWip.mockReturnValue(of(fakePage));

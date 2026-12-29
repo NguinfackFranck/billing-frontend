@@ -1,4 +1,4 @@
-import { TimeEntryStatus } from "./time-entry";
+import { TimeEntryStatus } from './time-entry';
 export interface PagedResult<T> {
   items: T[];
   total: number;

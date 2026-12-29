@@ -23,18 +23,27 @@ export class TimeEntryService {
   getById(id: string): Observable<TimeEntry> {
     return this.http.get<TimeEntry>(`${this.baseUrl}/${id}`);
   }
+  //   getWip(query: WipQuery): Observable<PagedResult<TimeEntry>> {
+  //   return of({
+  //     items: [ /* 2–3 fake TimeEntry objects */ ],
+  //     total: 3,
+  //     page: 0,
+  //     size: 20,
+  //   });
+  // }
   getWip(query: WipQuery): Observable<PagedResult<TimeEntry>> {
-    let params= new HttpParams().set("page", String(query.page))
-                                .set('size',String(query.size))
-                                .set('sort', query.sort)
-                                .set('dir',query.dir)
+    let params = new HttpParams()
+      .set('page', String(query.page))
+      .set('size', String(query.size))
+      .set('sort', query.sort)
+      .set('dir', query.dir);
     const { matter, timekeeper, from, to, status } = query.filters;
-    if(matter) params= params.set('matter', matter)
-    if(timekeeper)params= params.set('timekeeper',timekeeper)
-    if(from) params= params.set('from', from)
-    if(to) params= params.set('to', to)
-    if(status)params= params.set('status', status)
-      return this.http.get<PagedResult<TimeEntry>>(this.baseUrl, { params });
+    if (matter) params = params.set('matter', matter);
+    if (timekeeper) params = params.set('timekeeper', timekeeper);
+    if (from) params = params.set('from', from);
+    if (to) params = params.set('to', to);
+    if (status) params = params.set('status', status);
+    return this.http.get<PagedResult<TimeEntry>>(this.baseUrl, { params });
   }
   update(id: string, req: UpdateTimeEntryRequest): Observable<TimeEntry> {
     return this.http.put<TimeEntry>(`${this.baseUrl}/${id}`, req);
