@@ -1,4 +1,29 @@
 <!-- Loading -->
+<div class="actions">
+  <button
+    mat-flat-button
+    type="button"
+    [disabled]="selectedCount() === 0 || actionInProgress()"
+    (click)="approve()"
+  >
+    Approve ({{ selectedCount() }})
+  </button>
+  <button
+    mat-stroked-button
+    type="button"
+    [disabled]="selectedCount() === 0 || actionInProgress()"
+    (click)="writeDown()"
+  >
+    Write down
+  </button>
+</div>
+
+@if (actionMessage(); as msg) {
+  <p role="status" aria-live="polite">{{ msg }}</p>
+}
+@if (actionError(); as msg) {
+  <p role="alert">{{ msg }}</p>
+}
 @if (store.loading()) {
   <p class="loading" aria-live="polite">Loading…</p>
 }
@@ -47,6 +72,24 @@
   matSortDirection="desc"
   (matSortChange)="onSort($event)"
 >
+  <ng-container matColumnDef="select">
+    <th mat-header-cell *matHeaderCellDef>
+      <mat-checkbox
+        (change)="toggleAll()"
+        [checked]="allSelected()"
+        [indeterminate]="selection.hasValue() && !allSelected()"
+        aria-label="Select all rows on this page"
+      />
+    </th>
+    <td mat-cell *matCellDef="let row">
+      <mat-checkbox
+        (click)="$event.stopPropagation()"
+        (change)="selection.toggle(row)"
+        [checked]="selection.isSelected(row)"
+        [attr.aria-label]="'Select entry ' + row.id"
+      />
+    </td>
+  </ng-container>
   <ng-container matColumnDef="date">
     <th mat-header-cell *matHeaderCellDef mat-sort-header="date" [disableClear]="true">Date</th>
     <td mat-cell *matCellDef="let e">{{ e.date }}</td>

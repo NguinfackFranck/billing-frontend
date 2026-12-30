@@ -7,6 +7,9 @@ import { WipList } from './wip-list';
 import { WipStore } from '../wip-store';
 import { PagedResult, WipQuery } from '../../../shared/models/paging';
 import { TimeEntry } from '../../../shared/models/time-entry';
+import { TimeEntryService } from '../../../core/api/time-entry.service';
+import { MatDialog } from '@angular/material/dialog';
+import { of, throwError } from 'rxjs';
 
 describe('WipList', () => {
   let fixture: ComponentFixture<WipList>;
@@ -17,6 +20,8 @@ describe('WipList', () => {
   let querySignal: WritableSignal<WipQuery>;
   let loadingSignal: WritableSignal<boolean>;
   let errorSignal: WritableSignal<string | null>;
+  let fakeApi: { bulkApprove: ReturnType<typeof vi.fn>; bulkWriteDown: ReturnType<typeof vi.fn> };
+  let fakeDialog: { open: ReturnType<typeof vi.fn> };
 
   let fakeStore: {
     page: typeof pageSignal; // signal — callable AND .set-able
@@ -26,6 +31,7 @@ describe('WipList', () => {
     patch: ReturnType<typeof vi.fn>;
     setFilters: ReturnType<typeof vi.fn>;
     setSort: ReturnType<typeof vi.fn>;
+    refresh: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
@@ -48,18 +54,25 @@ describe('WipList', () => {
       patch: vi.fn(),
       setFilters: vi.fn(),
       setSort: vi.fn(),
+      refresh: vi.fn(),
     };
+    fakeApi = { bulkApprove: vi.fn(), bulkWriteDown: vi.fn() };
+    fakeDialog = { open: vi.fn() };
 
     await TestBed.configureTestingModule({
       imports: [WipList],
+      providers: [{ provide: TimeEntryService, useValue: fakeApi }],
     })
       .overrideComponent(WipList, {
         set: {
-          providers: [{ provide: WipStore, useValue: fakeStore }, provideNativeDateAdapter()],
+          providers: [
+            { provide: WipStore, useValue: fakeStore },
+            provideNativeDateAdapter(),
+            { provide: MatDialog, useValue: fakeDialog },
+          ],
         },
       })
       .compileComponents();
-
     fixture = TestBed.createComponent(WipList);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -91,5 +104,60 @@ describe('WipList', () => {
     component.filterForm.controls.status.setValue('');
 
     expect(fakeStore.setFilters).toHaveBeenCalledWith({});
+  });
+  const entry = {
+    id: 'te-1',
+    matterId: 'm',
+    timekeeperId: 'u',
+    date: '2026-12-15',
+    hours: 1,
+    description: 'x',
+    status: 'Draft',
+  } as TimeEntry;
+
+  it('approve sends the selected ids, refreshes and clears the selection', () => {
+    fakeApi.bulkApprove.mockReturnValue(of({ succeeded: 1, failed: [] }));
+    component.selection.select(entry);
+
+    component.approve();
+
+    expect(fakeApi.bulkApprove).toHaveBeenCalledWith({ ids: ['te-1'] });
+    expect(fakeStore.refresh).toHaveBeenCalled();
+    expect(component.selection.isEmpty()).toBe(true);
+  });
+
+  it('approve does nothing when nothing is selected', () => {
+    component.approve();
+    expect(fakeApi.bulkApprove).not.toHaveBeenCalled();
+  });
+
+  it('write-down calls the API only when the dialog returns a reason', () => {
+    fakeApi.bulkWriteDown.mockReturnValue(of({ succeeded: 1, failed: [] }));
+    fakeDialog.open.mockReturnValue({ afterClosed: () => of('Not billable') });
+    component.selection.select(entry);
+
+    component.writeDown();
+
+    expect(fakeApi.bulkWriteDown).toHaveBeenCalledWith({ ids: ['te-1'], reason: 'Not billable' });
+  });
+
+  it('write-down does nothing when the dialog is cancelled', () => {
+    fakeDialog.open.mockReturnValue({ afterClosed: () => of(undefined) });
+    component.selection.select(entry);
+
+    component.writeDown();
+
+    expect(fakeApi.bulkWriteDown).not.toHaveBeenCalled();
+  });
+
+  it('keeps the selection and shows an error when approve fails', () => {
+    fakeApi.bulkApprove.mockReturnValue(throwError(() => new Error('x')));
+    component.selection.select(entry);
+
+    component.approve();
+
+    expect(component.selection.isEmpty()).toBe(false);
+    expect(component.actionError()).toBe('The action failed. Your selection was kept.');
+    expect(component.actionInProgress()).toBe(false);
   });
 });
